@@ -73,39 +73,71 @@ def insert_sample_data():
 def save_trend(data):
     """
     Saves a list of trend data dictionaries to the database.
+    중복 데이터는 자동으로 건너뜁니다 (PRIMARY KEY: date, category, keyword).
     
     Args:
         data (list): List of dictionaries containing trend data.
                      Each dict must have: date, category, keyword, rank, ratio, rank_change
+    
+    Returns:
+        tuple: (새로 저장된 개수, 중복된 개수)
     """
     if not data:
-        return
+        return 0, 0
 
     conn = get_connection()
     cursor = conn.cursor()
     
-    query = """
+    # 중복 체크를 위한 쿼리
+    check_query = """
+    SELECT COUNT(*) FROM trends 
+    WHERE date = ? AND category = ? AND keyword = ?
+    """
+    
+    # 저장 쿼리
+    insert_query = """
     INSERT OR IGNORE INTO trends (date, category, keyword, rank, ratio, rank_change)
     VALUES (?, ?, ?, ?, ?, ?)
     """
     
     # Prepare list of tuples for executemany
     rows = []
+    duplicates = 0
+    
     for item in data:
+        date = item['date']
+        category = item['category']
+        keyword = item['keyword']
+        
+        # 중복 체크
+        cursor.execute(check_query, (date, category, keyword))
+        if cursor.fetchone()[0] > 0:
+            duplicates += 1
+            continue
+        
         rows.append((
-            item['date'],
-            item['category'],
-            item['keyword'],
+            date,
+            category,
+            keyword,
             item['rank'],
             item['ratio'],
             item['rank_change']
         ))
-        
-    try:
-        cursor.executemany(query, rows)
-        conn.commit()
-        print(f"Saved {cursor.rowcount} records to database.")
-    except sqlite3.Error as e:
-        print(f"Database error: {e}")
-    finally:
-        conn.close()
+    
+    # 새 데이터만 저장
+    new_count = 0
+    if rows:
+        try:
+            cursor.executemany(insert_query, rows)
+            new_count = cursor.rowcount
+            conn.commit()
+        except sqlite3.Error as e:
+            print(f"Database error: {e}")
+            conn.rollback()
+    
+    conn.close()
+    
+    if new_count > 0 or duplicates > 0:
+        print(f"저장 완료: 새 데이터 {new_count}개, 중복 건너뜀 {duplicates}개")
+    
+    return new_count, duplicates

@@ -62,6 +62,7 @@ def fetch_trend_data(target_date, session):
 def parse_and_save(json_data, target_date):
     """
     Parses the API response and saves it to the database.
+    중복 데이터는 자동으로 건너뜁니다.
     """
     if not json_data or 'data' not in json_data or not json_data['data']:
         print("No data found in response.")
@@ -69,7 +70,7 @@ def parse_and_save(json_data, target_date):
 
     data_list = json_data['data']
     
-    total_saved = 0
+    total_parsed = 0
     parsed_data = []
 
     for category_data in data_list:
@@ -88,17 +89,25 @@ def parse_and_save(json_data, target_date):
                 "ratio": item['ratio'],
                 "rank_change": item.get('rankChange', 0)
             })
-            total_saved += 1
+            total_parsed += 1
 
     if parsed_data:
-        database.save_trend(parsed_data)
-        print(f"Saved {total_saved} keywords.")
+        new_count, duplicate_count = database.save_trend(parsed_data)
+        print(f"파싱된 키워드: {total_parsed}개 | 새로 저장: {new_count}개 | 중복 건너뜀: {duplicate_count}개")
         return True
     
     print(f"No keywords found for {target_date}.")
     return False
 
-def main():
+def main(days_to_collect=3, delay_min=0.5, delay_max=1.0):
+    """
+    메인 함수
+    
+    Args:
+        days_to_collect: 수집할 일수 (기본값: 3)
+        delay_min: 최소 딜레이 시간(초) (기본값: 0.5)
+        delay_max: 최대 딜레이 시간(초) (기본값: 1.0)
+    """
     if not NAVER_COOKIE:
         print("Error: NAVER_COOKIE is not set in .env file.")
         return
@@ -112,9 +121,6 @@ def main():
 
     # Set start date (Today)
     current_date = datetime.now()
-    
-    # How many days back to collect?
-    days_to_collect = 3 
 
     for i in range(days_to_collect):
         target_date = (current_date - timedelta(days=i)).strftime("%Y-%m-%d")
@@ -129,11 +135,22 @@ def main():
         
         # Random delay to avoid rate limiting
         if i < days_to_collect - 1:
-            delay = random.uniform(1.5, 3.5)
+            delay = random.uniform(delay_min, delay_max)
             print(f"Waiting {delay:.1f}s...")
             time.sleep(delay)
 
     print("\n✅ Scraping completed!")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description='네이버 트렌드 데이터 수집')
+    parser.add_argument('--days', type=int, default=3, help='수집할 일수 (기본값: 3)')
+    parser.add_argument('--delay-min', type=float, default=0.5, help='최소 딜레이 시간(초) (기본값: 0.5)')
+    parser.add_argument('--delay-max', type=float, default=1.0, help='최대 딜레이 시간(초) (기본값: 1.0)')
+    args = parser.parse_args()
+    
+    main(days_to_collect=args.days, delay_min=args.delay_min, delay_max=args.delay_max)
 
 if __name__ == "__main__":
     main()
