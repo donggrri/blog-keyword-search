@@ -1,0 +1,125 @@
+{
+            "category": "IT·컴퓨터",
+            "queryList": [
+                {
+                    "query": "갤럭시 s26",
+                    "ratio": 0.001986744988473435,
+                    "rank": 1,
+                    "rankChange": 0
+                },
+                {
+                    "query": "모바일 신분증",
+                    "ratio": 0.0013252141544638622,
+                    "rank": 2,
+                    "rankChange": 0
+                },
+                {
+                    "query": "유튜브 프리미엄",
+                    "ratio": 0.001198217454225582,
+                    "rank": 3,
+                    "rankChange": 0
+                },
+                {
+                    "query": "케이뱅크 돈나무",
+                    "ratio": 0.0009628789362698989,
+                    "rank": 4,
+                    "rankChange": 18
+                },
+                {
+                    "query": "싸이월드",
+                    "ratio": 0.00096000895434361,
+                    "rank": 5,
+                    "rankChange": -1
+                },
+                {
+                    "query": "티빙 요금제",
+                    "ratio": 0.0008294247766974688,
+                    "rank": 6,
+                    "rankChange": 2
+                },
+                {
+                    "query": "아이폰17프로",
+                    "ratio": 0.0008136398761028802,
+                    "rank": 7,
+                    "rankChange": -1
+                },
+                {
+                    "query": "티빙 한달무료",
+                    "ratio": 0.0008122048851397359,
+                    "rank": 8,
+                    "rankChange": 3
+                },
+                {
+                    "query": "유튜브 음원추출",
+                    "ratio": 0.0007835050658768477,
+                    "rank": 9,
+                    "rankChange": 0
+                },
+                {
+                    "query": "넷플릭스 요금제",
+                    "ratio": 0.00072897540927736,
+                    "rank": 10,
+                    "rankChange": -3
+                },
+                {
+                    "query": "그래픽카드 성능순위",
+                    "ratio": 0.000683055698456739,
+                    "rank": 11,
+                    "rankChange": 6
+                },
+                {
+                    "query": "인스타 계정 삭제",
+                    "ratio": 0.0006823382029751667,
+                    "rank": 12,
+                    "rankChange": 0
+                },
+                {
+                    "query": "아이폰 초기화",
+                    "ratio": 0.000669423284306867,
+                    "rank": 13,
+                    "rankChange": 3
+                },
+                {
+                    "query": "아이폰17",
+                    "ratio": 0.0006565083656385674,
+                    "rank": 14,
+                    "rankChange": 1
+                },
+                {
+                    "query": "카톡 차단 확인 방법",
+                    "ratio": 0.0006486159153412731,
+                    "rank": 15,
+                    "rankChange": -1
+                },
+                {
+                    "query": "넷플릭스 성인인증",
+                    "ratio": 0.0006421584560071233,
+                    "rank": 16,
+                    "rankChange": 4
+                },
+                {
+                    "query": "15889955",
+                    "ratio": 0.0005316641518450037,
+                    "rank": 17,
+                    "rankChange": 4
+                },
+                {
+                    "query": "카카오톡 위치공유",
+                    "ratio": 0.0004972243687295379,
+                    "rank": 18,
+                    "rankChange": -13
+                },
+                {
+                    "query": "아이폰 통화녹음",
+                    "ratio": 0.0004957893777663935,
+                    "rank": 19,
+                    "rankChange": 17
+                },
+                {
+                    "query": "나노바나나",
+                    "ratio": 0.00047067703591136635,
+                    "rank": 20,
+                    "rankChange": 80
+                }
+            ]
+        }

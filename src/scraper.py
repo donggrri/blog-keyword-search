@@ -1,0 +1,139 @@
+import os
+import time
+import random
+import requests
+from datetime import datetime, timedelta
+from dotenv import load_dotenv
+import sys
+from pathlib import Path
+
+# 프로젝트 루트를 sys.path에 추가
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.db import database
+
+# Load environment variables
+load_dotenv()
+
+NAVER_COOKIE = os.getenv("NAVER_COOKIE")
+API_URL = "https://creator-advisor.naver.com/api/v6/trend/category"
+
+# Headers for the request
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Referer": "https://creator-advisor.naver.com/trend",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Origin": "https://creator-advisor.naver.com",
+    "Sec-Fetch-Dest": "empty",
+    "Sec-Fetch-Mode": "cors",
+    "Sec-Fetch-Site": "same-origin",
+}
+
+def fetch_trend_data(target_date, session):
+    """
+    Fetches trend data for a specific date using requests.
+    """
+    # IT·컴퓨터 카테고리만 수집
+    params = {
+        "categories": "IT·컴퓨터",
+        "contentType": "text",
+        "date": target_date,
+        "hasRankChange": "true",
+        "interval": "day",
+        "limit": "20",
+        "service": "naver_blog"
+    }
+    
+    try:
+        response = session.get(API_URL, params=params, headers=HEADERS, timeout=30)
+        
+        if response.status_code == 200:
+            return response.json()
+        else:
+            print(f"Request failed with status: {response.status_code}")
+            print(f"Response: {response.text[:300]}")
+            return None
+    except requests.RequestException as e:
+        print(f"Request Error: {e}")
+        return None
+
+def parse_and_save(json_data, target_date):
+    """
+    Parses the API response and saves it to the database.
+    """
+    if not json_data or 'data' not in json_data or not json_data['data']:
+        print("No data found in response.")
+        return False
+
+    data_list = json_data['data']
+    
+    total_saved = 0
+    parsed_data = []
+
+    for category_data in data_list:
+        cat_name = category_data.get('category')
+        query_list = category_data.get('queryList', [])
+
+        if not query_list:
+            continue
+
+        for item in query_list:
+            parsed_data.append({
+                "date": target_date,
+                "category": cat_name,
+                "keyword": item['query'],
+                "rank": item['rank'],
+                "ratio": item['ratio'],
+                "rank_change": item.get('rankChange', 0)
+            })
+            total_saved += 1
+
+    if parsed_data:
+        database.save_trend(parsed_data)
+        print(f"Saved {total_saved} keywords.")
+        return True
+    
+    print(f"No keywords found for {target_date}.")
+    return False
+
+def main():
+    if not NAVER_COOKIE:
+        print("Error: NAVER_COOKIE is not set in .env file.")
+        return
+
+    # Initialize Database
+    database.init_db()
+
+    # Create a session and set cookies
+    session = requests.Session()
+    session.headers.update({"Cookie": NAVER_COOKIE})
+
+    # Set start date (Today)
+    current_date = datetime.now()
+    
+    # How many days back to collect?
+    days_to_collect = 3 
+
+    for i in range(days_to_collect):
+        target_date = (current_date - timedelta(days=i)).strftime("%Y-%m-%d")
+        print(f"[{i+1}/{days_to_collect}] Collecting data for: {target_date}")
+
+        json_data = fetch_trend_data(target_date, session)
+        
+        if json_data:
+            parse_and_save(json_data, target_date)
+        else:
+            print(f"Failed to fetch data for {target_date}. Cookie may have expired.")
+        
+        # Random delay to avoid rate limiting
+        if i < days_to_collect - 1:
+            delay = random.uniform(1.5, 3.5)
+            print(f"Waiting {delay:.1f}s...")
+            time.sleep(delay)
+
+    print("\n✅ Scraping completed!")
+
+if __name__ == "__main__":
+    main()
