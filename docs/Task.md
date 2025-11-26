@@ -48,5 +48,12 @@ Refer to `Spec.md` for detailed implementation guidelines.
 - [ ] **Scheduling**: (Optional) Setup Cron job or shell script for daily execution.
 - [ ] **Error Handling**: Improve error handling and logging.
 
+## 8. 🌐 Online Service & Monetization (Next Steps)
+- [ ] **DB Migration**: Migrate from SQLite to PostgreSQL (Supabase) for persistent storage.
+- [ ] **User Auth**: Implement user authentication for multi-user support.
+- [ ] **Automation**: Setup GitHub Actions (Cron job) for 24/7 keyword mining.
+- [ ] **Monetization**: Implement Ad placeholder and Donation widget.
+- [ ] **Deployment**: Configure for Streamlit Cloud (requirements.txt, secrets management).
+
 ---
 *Last Updated: November 26, 2025*
